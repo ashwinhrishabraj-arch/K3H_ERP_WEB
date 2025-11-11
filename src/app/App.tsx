@@ -1,14 +1,17 @@
-import React, { useEffect, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { Layout } from '../ui/layouts/Layout';
-import ErrorFallbackPage from '@/features/errorFallbackPage/pages/ErrorFallbackPage'
-import { useNetworkStatus } from '@/core/hooks/useNetworkStatus';
-import { SignIn } from '@/features/authentication/pages/signIn';
-import Dashboard from '@/features/dashboard/pages/Dashboard';
-import { DepartmentMaster } from '@/features/departmentMaster/pages/DepartmentMaster';
-import EmployeeMaster from '@/features/employeeMaster/pages/EmployeeMaster';
-import { Profile } from '@/features/profile/page/profile';
-import { LocalStorageHelper } from '@/core/utils/localStorageHelper';
+import React, { useEffect, Suspense } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Layout } from "../ui/layouts/Layout";
+import ErrorFallbackPage from "@/features/errorFallbackPage/pages/ErrorFallbackPage";
+import { useNetworkStatus } from "@/core/hooks/useNetworkStatus";
+import { SignIn } from "@/features/authentication/pages/signIn";
+import Dashboard from "@/features/dashboard/pages/Dashboard";
+import { DepartmentMaster } from "@/features/departmentMaster/pages/DepartmentMaster";
+import EmployeeMaster from "@/features/employeeMaster/pages/EmployeeMaster";
+import { Profile } from "@/features/profile/page/profile";
+import { LocalStorageHelper } from "@/core/utils/localStorageHelper";
+
+// ✅ Import your multiselect test page
+import DepartmentPageMultiSelect from "@/ui/components/select/Multiselect/Callofmultiselectpagination";
 
 // Loading component for Suspense fallback
 const LoadingSpinner = () => (
@@ -18,45 +21,40 @@ const LoadingSpinner = () => (
       <p className="mt-4 text-gray-600">Loading...</p>
     </div>
   </div>
-)
+);
 
 // Protected Route Component
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-
-  const token =LocalStorageHelper.getStoredTokenData();
+  const token = LocalStorageHelper.getStoredTokenData();
 
   if (!token) {
-
     LocalStorageHelper.clearLocalStorageData();
-    
-    return <Navigate to="/sign-in" replace />
+    return <Navigate to="/sign-in" replace />;
   }
 
-  return <>{children}</>
+  return <>{children}</>;
 }
 
 function App() {
-
   useNetworkStatus();
 
   // Check for existing auth token on app load
   useEffect(() => {
-    const token = LocalStorageHelper.getStoredTokenData()
+    const token = LocalStorageHelper.getStoredTokenData();
     if (!token) {
-      // Token validation could be added here if needed
+      // Optional: add token validation logic here
     }
-  }, [])
-
+  }, []);
 
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <Routes>
-        {/* Public Routes */}
+        {/* 🔓 Public Routes */}
         <Route path="/sign-in" element={<SignIn />} />
         <Route path="/error" element={<ErrorFallbackPage />} />
-        <Route path="profile" element={<Profile />} />
+        <Route path="/profile" element={<Profile />} />
 
-        {/* Protected Routes with Layout */}
+        {/* 🔒 Protected Routes */}
         <Route
           path="/"
           element={
@@ -69,13 +67,16 @@ function App() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="departmentMaster" element={<DepartmentMaster />} />
           <Route path="employeeMaster" element={<EmployeeMaster />} />
-          
         </Route>
 
+        {/* ✅ Multiselect test route */}
+        <Route path="/test/multiselect" element={<DepartmentPageMultiSelect />} />
+
+        {/* 🚧 Fallback route */}
         <Route path="*" element={<Navigate to="/sign-in" replace />} />
       </Routes>
     </Suspense>
-  )
+  );
 }
 
-export default App
+export default App;
